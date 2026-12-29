@@ -1,0 +1,172 @@
+:root {
+  --fs-hair: color-mix(in srgb, var(--nt-outline-variant) 55%, transparent);
+  --fs-focus: color-mix(in srgb, var(--nt-primary) 45%, transparent);
+  --fs-ring: 0 0 0 3px color-mix(in srgb, var(--nt-primary) 8%, transparent);
+  --fs-muted: color-mix(in srgb, var(--nt-text-variant) 75%, transparent);
+  --fs-surface: color-mix(in srgb, var(--nt-surface) 62%, transparent);
+}
+
+main { max-width: 480px; margin: 0 auto; padding: calc(var(--nt-space) * 2) var(--nt-space); display: flex; flex-direction: column; align-items: center; gap: calc(var(--nt-space) * 1.5); }
+
+/* The timer panel: one glass block around the tabs, the clock and its progress, the buttons, the task box and the note. */
+#panel {
+  align-self: stretch; box-sizing: border-box; display: flex; flex-direction: column; padding: 15px 13px 13px;
+  border: 1px solid color-mix(in srgb, var(--nt-surface) 65%, transparent);
+  border-radius: calc(var(--nt-radius) + 8px);
+  background: color-mix(in srgb, var(--nt-surface) 48%, transparent);
+  box-shadow: 0 10px 28px color-mix(in srgb, var(--nt-outline) 18%, transparent);
+}
+.center { display: flex; justify-content: center; }
+#clock { margin: 12px 0 9px; font-size: 62px; font-weight: 300; letter-spacing: 1.5px; line-height: 1; text-align: center; font-variant-numeric: tabular-nums; }
+/* How far the countdown is: hidden for the stopwatch, which has no set length. */
+#bar { width: 190px; max-width: 70%; height: 6px; margin: 0 auto 7px; border-radius: 999px; background: color-mix(in srgb, var(--nt-surface) 70%, transparent); overflow: hidden; }
+#bar[hidden] { display: none; }
+#bar i { display: block; width: 0; height: 100%; border-radius: 999px; background: linear-gradient(90deg, color-mix(in srgb, var(--nt-primary) 62%, transparent), var(--nt-primary)); }
+#phase { margin: 0 0 11px; text-align: center; font-size: 11px; line-height: 1.4; color: var(--nt-text-variant); }
+#panel[data-mode="watch"] #phase { margin-top: 8px; }
+#actions { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 12px; }
+#actions nt-button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; }
+#abandon[hidden] { display: none; }
+
+/* The task box: a status dot, an input that clears to take a new title or pick an existing task, and Done. */
+#task { align-self: stretch; }
+.task-edit { display: flex; align-items: center; gap: 8px; box-sizing: border-box; padding: 8px 8px 8px 12px; border: 1.5px solid transparent; border-radius: 16px; background: color-mix(in srgb, var(--nt-surface) 72%, transparent); }
+.task-edit:focus-within, #note:focus { border-color: var(--fs-focus); box-shadow: var(--fs-ring); }
+.task-field { flex: 1; min-width: 0; display: flex; align-items: center; gap: 9px; cursor: text; }
+/* Going, the timer keeps its task: the field reads as fixed. */
+.task-edit.locked .task-field { cursor: default; }
+/* The light status dot: lit while there is a task to work on, dim when the box is empty. */
+.task-field .dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--nt-primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--nt-primary) 13%, transparent); }
+.task-field .dot.dim { background: color-mix(in srgb, var(--nt-text) 22%, transparent); box-shadow: none; }
+#taskInput { flex: 1; min-width: 0; box-sizing: border-box; padding: 6px 0; border: none; border-radius: 0; outline: none; background: transparent; color: var(--nt-text); font: inherit; font-size: 14px; font-weight: 600; line-height: 1.4; text-overflow: ellipsis; }
+#taskInput:focus { outline: none; box-shadow: none; }
+#taskInput::placeholder { color: var(--fs-muted); font-weight: 400; }
+.clear { position: relative; flex: none; display: grid; place-items: center; width: 20px; height: 20px; padding: 0; border: none; border-radius: 50%; background: color-mix(in srgb, var(--nt-text) 8%, transparent); color: var(--nt-text-variant); font: inherit; font-size: 11px; line-height: 1; cursor: pointer; }
+.clear::after { content: ""; position: absolute; inset: -12px -4px; }
+.clear[hidden], .chev[hidden] { display: none; }
+.chev { flex: none; padding: 0 4px; font-size: 11px; color: var(--nt-text-variant); transition: transform 0.15s; }
+.task-edit.open .chev { transform: rotate(180deg); }
+.done-btn { position: relative; flex: none; height: 36px; padding: 0 14px; border: 1px solid color-mix(in srgb, var(--nt-success) 20%, transparent); border-radius: 999px; background: color-mix(in srgb, var(--nt-success) 12%, transparent); color: var(--nt-success); font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+.done-btn::after { content: ""; position: absolute; inset: -4px -2px; }
+.done-btn:disabled { opacity: 0.55; border-color: color-mix(in srgb, var(--nt-text) 12%, transparent); background: color-mix(in srgb, var(--nt-surface) 45%, transparent); color: var(--nt-text-variant); cursor: default; }
+
+/* The dropdown of tasks still to do. */
+.task-menu { max-height: 248px; margin-top: 7px; padding: 4px 8px; overflow: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; overscroll-behavior: contain; border: 1px solid color-mix(in srgb, var(--nt-outline-variant) 45%, transparent); border-radius: calc(var(--nt-radius) * 0.72); background: color-mix(in srgb, var(--nt-surface) 85%, transparent); }
+.task-menu[hidden], .task-hint[hidden] { display: none; }
+.task-item { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 6px 2px; border: none; border-top: 1px solid color-mix(in srgb, var(--nt-text) 6%, transparent); background: none; color: var(--nt-text); font: inherit; font-size: 12.5px; text-align: left; cursor: pointer; }
+.task-item:first-child { border-top: none; }
+.task-item .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+.task-item .due { flex: none; font-size: 11px; color: var(--nt-text-variant); }
+.task-item.on .nm { color: var(--nt-primary); font-weight: 700; }
+@media (hover: hover) { .task-item:hover { background: color-mix(in srgb, var(--nt-primary) 5%, transparent); } }
+
+/* A title that is not an existing task yet: it is made on Start or Done, due today. */
+.task-hint { display: flex; align-items: center; gap: 7px; margin-top: 7px; padding: 8px 10px; border: 1px dashed color-mix(in srgb, var(--nt-primary) 32%, transparent); border-radius: calc(var(--nt-radius) * 0.72); background: var(--fs-surface); font-size: 11.5px; line-height: 1.45; color: var(--nt-text-variant); }
+.task-hint #taskHintText { flex: 1; min-width: 0; }
+.task-hint .tag { flex: none; padding: 2px 7px; border-radius: 999px; background: color-mix(in srgb, var(--nt-primary) 10%, transparent); color: var(--nt-primary); font-size: 10.5px; font-weight: 600; white-space: nowrap; }
+.task-hint .tag[hidden] { display: none; }
+/* A repeating task picked that was already done today: a reminder, not a stop. */
+.task-hint.warn { border-color: color-mix(in srgb, var(--nt-warn) 45%, transparent); background: color-mix(in srgb, var(--nt-warn) 8%, transparent); color: var(--nt-text); }
+
+#note, #today { align-self: stretch; }
+#note { box-sizing: border-box; width: 100%; margin-top: 8px; padding: 10px 13px; border: 1px solid color-mix(in srgb, var(--nt-surface) 60%, transparent); border-radius: 14px; background: var(--fs-surface); color: var(--nt-text); font: inherit; font-size: 12.5px; }
+#note::placeholder { color: var(--fs-muted); }
+#note:focus { outline: none; }
+#note[hidden] { display: none; }
+@media (max-width: 340px) { #clock { font-size: 52px; } }
+
+#summary { display: flex; align-items: center; justify-content: space-between; gap: var(--nt-space); min-height: 44px; }
+#total { flex: 1; min-width: 0; margin: 0; font-size: 14px; color: var(--nt-text-variant); overflow-wrap: anywhere; }
+#picker { flex: none; }
+#date { font-size: 13px; white-space: nowrap; }
+
+/* Picking a day: a scrim over the page, as NextTodo's dialogs have, with the month's calendar in its middle. */
+#mask {
+  --mask-pad: var(--nt-space); --cal-pad: var(--nt-space); --cal-title: 15px;
+  --cal-arrow: 44px; --cal-arrow-font: 20px; --cal-week: 28px; --cal-week-font: 12px;
+  --cal-day: 44px; --cal-day-font: 15px; --cal-cell: 38px; --cal-cancel: 44px; --cal-cancel-pad: 12px; --cal-cancel-font: 14px;
+  position: fixed; inset: 0; z-index: 10; display: flex; align-items: center; justify-content: center; box-sizing: border-box; padding: var(--mask-pad);
+}
+/* The scrim: the theme's text colour turned black and laid 40% over the page, as NextTodo's own dialogs do. */
+#mask::before { content: ""; position: absolute; inset: 0; background: var(--nt-text); filter: brightness(0); opacity: 0.4; }
+#mask[hidden] { display: none; }
+/* The month to pick a day in: as NextTodo's own calendar, a 7-column grid of days, the days after today disabled. */
+#cal {
+  position: relative; z-index: 1; box-sizing: border-box; width: min(304px, 100%); max-height: 100%; overflow: auto; padding: var(--cal-pad);
+  border: 1px solid var(--nt-outline-variant); border-radius: var(--nt-radius);
+  /* Laid over the opaque page colour: in the glass theme `--nt-surface-container` is itself translucent. */
+  background: linear-gradient(var(--nt-surface-container), var(--nt-surface-container)), var(--nt-surface);
+}
+.cal-head { display: flex; align-items: center; gap: 4px; padding-left: 4px; }
+.cal-title { flex: 1; margin: 0; font-size: var(--cal-title); font-weight: 600; font-variant-numeric: tabular-nums; }
+.cal-arrow { display: grid; place-items: center; min-width: var(--cal-arrow); min-height: var(--cal-arrow); padding: 0; border: none; border-radius: var(--nt-radius-small); background: none; color: var(--nt-text-variant); font: inherit; font-size: var(--cal-arrow-font); cursor: pointer; }
+.cal-week, .cal-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.cal-week span { display: grid; place-items: center; min-height: var(--cal-week); font-size: var(--cal-week-font); color: var(--nt-text-variant); }
+.cal-days button { display: grid; place-items: center; min-height: var(--cal-day); padding: 0; border: none; background: none; color: var(--nt-text); font: inherit; font-size: var(--cal-day-font); font-variant-numeric: tabular-nums; cursor: pointer; }
+.cal-days button span { display: grid; place-items: center; box-sizing: border-box; min-width: var(--cal-cell); min-height: var(--cal-cell); border-radius: var(--nt-radius-small); }
+.cal-days button.out { color: var(--nt-text-variant); }
+.cal-days button:disabled { color: var(--nt-outline); opacity: 0.4; cursor: default; }
+.cal-days button[aria-current="date"] { color: var(--nt-primary); font-weight: 700; }
+.cal-days button[aria-current="date"]:not([aria-pressed="true"]) span { outline: 1.5px solid var(--nt-primary); outline-offset: -1.5px; }
+.cal-days button[aria-pressed="true"] span { background: var(--nt-primary); color: var(--nt-on-primary); font-weight: 600; }
+.cal-foot { display: flex; justify-content: flex-end; padding-top: 4px; }
+.cal-cancel { min-height: var(--cal-cancel); padding: 0 var(--cal-cancel-pad); border: none; border-radius: var(--nt-radius-small); background: none; color: var(--nt-primary); font: inherit; font-size: var(--cal-cancel-font); cursor: pointer; }
+@media (hover: hover) {
+  .cal-arrow:hover, .cal-cancel:hover { background: var(--nt-press); }
+  .cal-days button:not([aria-pressed="true"]):not(:disabled):hover span { background: var(--nt-press); }
+}
+@media (max-height: 520px) {
+  #mask { --mask-pad: 6px; --cal-pad: 8px; --cal-title: 14px; --cal-arrow: 36px; --cal-arrow-font: 18px; --cal-week: 22px; --cal-week-font: 11px; --cal-day: 36px; --cal-day-font: 14px; --cal-cell: 32px; --cal-cancel: 36px; }
+}
+@media (max-height: 360px) {
+  #mask { --mask-pad: 4px; --cal-pad: 6px; --cal-title: 13px; --cal-arrow: 32px; --cal-arrow-font: 16px; --cal-week: 18px; --cal-week-font: 10px; --cal-day: 30px; --cal-day-font: 13px; --cal-cell: 28px; --cal-cancel: 30px; --cal-cancel-pad: 8px; --cal-cancel-font: 13px; }
+}
+
+#timeline { margin-top: var(--nt-space); }
+#timeline[data-layout="cards"] { display: flex; flex-direction: column; gap: 10px; }
+.done-word { color: var(--nt-success); }
+
+/* Small tags on the cards: what a round was, or that a task was done. */
+.pill { display: inline-flex; flex: none; align-items: center; height: 22px; padding: 0 8px; border-radius: 999px; font-size: 11.5px; font-weight: 600; white-space: nowrap; }
+.pill.primary { color: var(--nt-primary); background: color-mix(in srgb, var(--nt-primary) 10%, transparent); }
+.pill.soft { color: var(--nt-text-variant); background: color-mix(in srgb, var(--nt-surface) 55%, transparent); border: 1px solid var(--nt-outline-variant); font-weight: 500; }
+.pill.success { color: var(--nt-success); background: color-mix(in srgb, var(--nt-success) 11%, transparent); }
+
+/* ============ Rail layout (default): a continuous line with a dot per thing. ============ */
+.tl-a { --a-time: 48px; --a-rail: 24px; position: relative; display: flex; flex-direction: column; gap: 10px; }
+.tl-a::before {
+  content: ""; position: absolute; left: calc(var(--a-time) + var(--a-rail) / 2 - 1px); top: 14px; bottom: 16px; width: 2px; border-radius: 2px;
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--nt-primary) 30%, transparent), color-mix(in srgb, var(--nt-primary) 10%, transparent) 45%, color-mix(in srgb, var(--nt-outline-variant) 70%, transparent));
+}
+.a-row { position: relative; display: flex; align-items: flex-start; }
+.a-time { flex: none; width: var(--a-time); padding-top: 3px; text-align: right; font-variant-numeric: tabular-nums; }
+.a-time b { display: block; font-size: 14px; font-weight: 600; }
+.a-time span { display: block; margin-top: 2px; font-size: 11.5px; color: var(--nt-text-variant); }
+/* A repeating task done on a day alone, for which no moment was kept: smaller so it fits the column of times. */
+.a-time .unk { margin-top: 0; font-size: 11px; font-weight: 400; color: var(--nt-text-variant); white-space: nowrap; }
+.a-rail { position: relative; flex: none; width: var(--a-rail); display: flex; justify-content: center; padding-top: 8px; }
+.a-dot { box-sizing: border-box; width: 11px; height: 11px; border-radius: 50%; border: 2.5px solid var(--nt-primary); background: var(--nt-surface); position: relative; z-index: 1; }
+.a-dot.round { background: var(--nt-primary); box-shadow: 0 0 0 4px color-mix(in srgb, var(--nt-primary) 13%, transparent); }
+.a-dot.round.part { background: var(--nt-surface); box-shadow: 0 0 0 4px color-mix(in srgb, var(--nt-primary) 8%, transparent); }
+.a-dot.done { background: var(--nt-success); border-color: var(--nt-success); box-shadow: 0 0 0 4px color-mix(in srgb, var(--nt-success) 11%, transparent); }
+.a-dot.unknown { background: var(--nt-surface); border: 2px dashed var(--nt-outline-variant); box-shadow: none; }
+.a-card, .d-card { background: var(--nt-surface-container); border-radius: var(--nt-radius); }
+.a-card { flex: 1; min-width: 0; padding: 10px 12px; }
+.a-card .a-head { display: flex; align-items: flex-start; gap: 8px; }
+.a-card .a-name, .d-card .d-name { flex: 1; min-width: 0; font-size: 13.5px; font-weight: 600; line-height: 1.45; overflow-wrap: anywhere; }
+.a-card .a-meta { margin-top: 4px; font-size: 11.5px; color: var(--nt-text-variant); }
+.a-card .a-note, .d-card .d-note { margin-top: 6px; padding: 5px 8px 5px; border-radius: 9px; background: var(--nt-surface); border: 1px solid var(--fs-hair); font-size: 11.5px; color: var(--nt-text-variant); line-height: 1.5; overflow-wrap: anywhere; }
+.d-card .d-note { padding: 6px 8px; border-radius: 10px; }
+.a-card.done { display: flex; align-items: flex-start; gap: 8px; padding: 9px 12px; background: var(--nt-group); }
+.a-card.done .a-check { flex: none; width: 18px; height: 18px; margin-top: 1px; border-radius: 50%; background: color-mix(in srgb, var(--nt-success) 12%, transparent); color: var(--nt-success); display: grid; place-items: center; font-size: 11px; font-weight: 700; }
+.a-card.done .done-word { flex: none; font-size: 12.5px; padding-top: 1px; }
+.a-card.done.unknown { border: 1px dashed var(--nt-outline-variant); }
+
+/* ============ Card layout: a column of cards named by their tags. ============ */
+.d-card { padding: 10px 12px 11px; }
+.d-card .d-top { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-bottom: 5px; }
+.d-card .d-when { margin-left: auto; font-size: 11.5px; color: var(--nt-text-variant); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.d-card .d-when strong { color: var(--nt-text); font-weight: 600; font-size: 12px; }
+.d-card.done { background: var(--nt-group); padding: 9px 12px 10px; }
+.d-card.done.unknown { border: 1px dashed var(--nt-outline-variant); }
+.d-card.done.unknown .d-when { font-size: 11px; }

@@ -1,0 +1,8 @@
+#now { min-height: 52px; padding: 6px 8px 6px var(--nt-space); display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; border-radius: var(--nt-radius); background: var(--nt-group); }
+#now[hidden], #end[hidden] { display: none; }
+#mode { flex: none; font-size: 13px; color: var(--nt-text-variant); }
+#clock { flex: none; font-size: 20px; font-variant-numeric: tabular-nums; }
+#task { flex: 1 1 0; min-width: 3em; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#task[data-opens] { cursor: pointer; }
+/* Where the row is too narrow for them, on the stopwatch's two, they go to a line of their own. */
+#actions { margin-left: auto; display: flex; align-items: center; gap: 12px; }

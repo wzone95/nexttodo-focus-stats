@@ -1,0 +1,19 @@
+.card { display: flex; flex-direction: column; justify-content: center; gap: 8px; height: 100%; }
+.now { min-width: 0; }
+.what { display: flex; gap: 6px; line-height: 1.4; color: var(--nt-text-variant); }
+.what b { flex: none; color: var(--nt-primary); font-weight: 600; }
+.time { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 0.18em; height: 1.3em; overflow: hidden; font-size: 1.75em; font-weight: 600; line-height: 1.3; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.sum { overflow: hidden; color: var(--nt-text-variant); white-space: nowrap; text-overflow: ellipsis; }
+@container (max-width: 180px) { .time { font-size: 1.6em; } }
+/* Wide: the time beside the summary. */
+@container (min-width: 240px) {
+  .card { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: center; align-items: center; gap: 6px 14px; }
+}
+/* A row of the home screen high: the time alone. */
+@media (max-height: 126px) {
+  .card { display: flex; flex-direction: row; align-items: center; justify-content: space-between; }
+  .now { flex: 1; }
+  .what, .sum { display: none; }
+}
+@media (max-height: 126px) and (max-width: 240px) { .time { font-size: 1.4em; } }
+@media (min-height: 190px) and (min-width: 270px) { .time { font-size: 2.4em; } }

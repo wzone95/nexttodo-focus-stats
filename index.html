@@ -1,0 +1,50 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+  </head>
+  <body>
+    <main>
+      <section id="panel">
+        <div class="center">
+          <nt-segmented id="mode"><option value="watch"></option><option value="focus"></option></nt-segmented>
+        </div>
+        <div id="clock"></div>
+        <div id="bar" aria-hidden="true"><i id="barFill"></i></div>
+        <p id="phase"></p>
+        <div id="actions">
+          <nt-button id="start"></nt-button>
+          <nt-button id="reset" variant="text"></nt-button>
+          <nt-button id="abandon" variant="text"></nt-button>
+        </div>
+        <div id="task">
+          <div class="task-edit" id="taskEdit">
+            <div class="task-field" id="taskField">
+              <span class="dot dim" id="taskDot"></span>
+              <input id="taskInput" type="text" maxlength="200" autocomplete="off" enterkeyhint="done" />
+              <button type="button" class="clear" id="taskClear" hidden>×</button>
+              <span class="chev" id="taskChev" aria-hidden="true">▾</span>
+            </div>
+            <button type="button" class="done-btn" id="done"></button>
+          </div>
+          <div class="task-menu" id="taskMenu" role="listbox" hidden></div>
+          <div class="task-hint" id="taskHint" hidden><span id="taskHintText"></span><span class="tag" id="taskHintTag"></span></div>
+        </div>
+        <input id="note" maxlength="100" hidden />
+      </section>
+      <section id="today">
+        <div id="summary">
+          <p id="total"></p>
+          <div id="picker">
+            <nt-button id="date" variant="text"></nt-button>
+          </div>
+        </div>
+        <div id="timeline"></div>
+      </section>
+    </main>
+    <div id="mask" hidden>
+      <div id="cal" role="dialog" aria-modal="true"></div>
+    </div>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>
