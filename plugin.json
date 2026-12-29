@@ -2,8 +2,8 @@
   "name": { "zh": "心流时刻", "en": "Focus Stats" },
   "description": { "zh": "番茄工作法专注计时，可直接完成事项，回看每天的专注与完成时间线", "en": "Pomodoro focus timer that can complete tasks too, with a 0–24 o'clock timeline of each day's focus and completions" },
   "author": { "name": "wzone95" },
-  "version": "1.7.0",
-  "api": "1.5",
+  "version": "1.8.0",
+  "api": "1.10",
   "categories": ["focus", "stats"],
   "icon": "icon.svg",
   "screenshots": ["screenshot.png"],
@@ -15,6 +15,7 @@
     { "id": "tray", "at": "tray", "file": "panel.html" }
   ],
   "menus": [{ "id": "focus", "on": "task", "title": { "zh": "开始专注", "en": "Focus on this" }, "file": "index.html" }],
+  "shortcuts": [{ "id": "done", "title": { "zh": "刚完成了什么", "en": "Just finished" }, "icon": "shortcut.svg", "file": "shortcut.html" }],
   "settings": "settings.html",
   "background": "background.html",
   "cards": { "css": "cards.css" }

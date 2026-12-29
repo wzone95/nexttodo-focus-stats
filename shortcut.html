@@ -1,0 +1,31 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+  </head>
+  <body>
+    <main id="write">
+      <div id="field">
+        <input id="ask" type="text" maxlength="200" autocomplete="off" enterkeyhint="done" />
+        <nt-button id="save"></nt-button>
+      </div>
+      <p id="hint" hidden><span id="hintText"></span><span id="hintTag" class="tag" hidden></span></p>
+      <div id="list" role="listbox"></div>
+    </main>
+    <section id="done" hidden>
+      <div class="check" aria-hidden="true">✓</div>
+      <h1 id="saved"></h1>
+      <p id="savedName"></p>
+      <p id="savedAt"></p>
+      <div class="stats">
+        <div><span id="doneLabel"></span><b id="doneCount"></b></div>
+        <div><span id="focusLabel"></span><b id="focusSpan"></b></div>
+      </div>
+      <div class="end">
+        <nt-button id="again" variant="text"></nt-button>
+        <nt-button id="close"></nt-button>
+      </div>
+    </section>
+    <script type="module" src="./src/shortcut.ts"></script>
+  </body>
+</html>

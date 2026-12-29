@@ -40,6 +40,11 @@ Alternate focus and breaks with the Pomodoro Technique: each pomodoro finished a
 - You are notified when time is up, even with the page closed, on devices that can notify.
 - The running timer is kept on its own device alone; each device can run its own timer. Focus, stopwatch, pomodoro and completion records from ended timers do sync.
 
+**Shortcut: Just finished**
+- On Android, long-press NextTodo's icon and drag "Just finished" onto the home screen as its own icon; on computers, right-click the menu bar (tray) icon; on iPhone and iPad, open it from the long-press menu.
+- The small window lets you search and pick an existing task, or type a new one, and mark it done right away without opening NextTodo's main screen. Repeating tasks keep their completion moment too.
+- Afterwards it shows today's done count and focus time, then closes shortly; tap "Add another" to log more in a row.
+
 ## Settings
 
 Tap Settings beside the page title, or open Focus Stats in NextTodo's Settings → Plugins:

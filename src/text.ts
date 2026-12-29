@@ -76,6 +76,17 @@ const TEXT = {
     folderSub: "在计时区手动输入的新事项放进哪个文件夹",
     inbox: "收件箱",
     inboxDefault: "收件箱（默认）",
+    shortcutAsk: "搜索事项，或直接输入新事项…",
+    shortcutNew: "没有匹配事项，将新建并标记完成",
+    shortcutRepeat: "也可以直接完成重复事项",
+    shortcutRepeatTag: "重复",
+    shortcutSave: "记下并完成",
+    shortcutSaved: "已记下",
+    shortcutAt: (time: string) => `今天 ${time} · 已同步到每日时间线`,
+    shortcutDoneCount: "今日完成",
+    shortcutFocusTime: "今日专注",
+    shortcutAgain: "再记一件",
+    shortcutClose: "关闭",
     span: (ms: number) => {
       const total = Math.max(0, Math.round(ms / 1000));
       const h = Math.floor(total / 3600);
@@ -159,6 +170,17 @@ const TEXT = {
     folderSub: "Which folder new tasks typed in the timer go into",
     inbox: "Inbox",
     inboxDefault: "Inbox (default)",
+    shortcutAsk: "Search a task, or type a new one…",
+    shortcutNew: "No matching task · will create and mark done",
+    shortcutRepeat: "Or complete a repeating task",
+    shortcutRepeatTag: "Repeat",
+    shortcutSave: "Save & complete",
+    shortcutSaved: "Saved",
+    shortcutAt: (time: string) => `Today ${time} · added to the daily timeline`,
+    shortcutDoneCount: "Done today",
+    shortcutFocusTime: "Focused today",
+    shortcutAgain: "Add another",
+    shortcutClose: "Close",
     span: (ms: number) => {
       const total = Math.max(0, Math.round(ms / 1000));
       const h = Math.floor(total / 3600);

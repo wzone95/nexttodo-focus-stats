@@ -1,6 +1,7 @@
 // The timer while no page of it is open: ends the time that ran out, keeps this device's notification and the card
 // up to date, and handles the card's buttons. Keeps the moment each repeating task is done at, for the timeline.
 import type { Task } from "@nexttodo/plugin";
+import { flushPendingRepeats } from "./complete";
 import { dayOf, later, putStored, repeatKey } from "./store";
 import { endsIn, keepUp, tapped } from "./timer";
 
@@ -19,6 +20,7 @@ async function tend() {
   clearTimeout(next);
   try {
     await inTurn(keepUp);
+    await inTurn(flushPendingRepeats);
   } finally {
     next = setTimeout(() => void tend().catch(later), Math.min(60_000, endsIn()));
   }

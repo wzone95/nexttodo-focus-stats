@@ -1,10 +1,11 @@
 // The timer's page, with the day's focus and task completions on a timeline below it; and the dialog of a task's
 // "focus on this", which starts a focus on it.
 import "./style.css";
-import type { Completion, Data, PluginOp, Task, TaskId } from "@nexttodo/plugin";
+import type { Data, Task, TaskId } from "@nexttodo/plugin";
+import { completeTask as complete, createTask as create, settleRepeats, targetFolder, type PendingRepeats } from "./complete";
 import { say } from "./text";
 import { abandonRound, finishRound, focusOn, pause, reset, run, showCounts, start, startOn, switchTo } from "./timer";
-import { dayOf, going, keepNote, later, noteOn, noteRound, notesOn, putStored, reading, repeatKey, repeatTimesOn, roundsOn, running, state, timeOf, type Round } from "./store";
+import { dayOf, going, keepNote, later, noteOn, noteRound, notesOn, reading, repeatTimesOn, roundsOn, running, state, timeOf, type Round } from "./store";
 
 const $ = <T extends HTMLElement = HTMLElement>(selector: string) => document.querySelector<T>(selector)!;
 const mode = $<HTMLElement & { value: string }>("#mode");
@@ -15,6 +16,9 @@ const taskClear = $<HTMLButtonElement>("#taskClear"), taskChev = $("#taskChev"),
 const taskHint = $("#taskHint"), taskHintText = $("#taskHintText"), taskHintTag = $("#taskHintTag"), doneButton = $<HTMLButtonElement>("#done");
 const noteBox = $<HTMLInputElement>("#note"), totalLine = $("#total"), dateButton = $("#date");
 const mask = $("#mask"), calendar = $("#cal"), timeline = $("#timeline");
+
+/** A repeating task done on this page whose new completion data may not show yet. */
+const pendingRepeats: PendingRepeats = new Map();
 
 /** The clock and the small line under it, written only when their reading changes. */
 let tickSig = "";
@@ -77,66 +81,17 @@ let matchCount = 0, menuSeq = 0, menuSig = "";
 
 const titleOf = (id: TaskId | null) => (id ? (latest?.tasks.find((task) => task.id === id)?.title ?? pendingTitles.get(id) ?? "") : "");
 
-/** The folder the settings pick for new tasks: the inbox (null) when none is picked or it is gone. */
-const targetFolder = (data: Data) => {
-  const id = state.settings.folder;
-  return id && data.folders.some((folder) => folder.id === id) ? id : null;
-};
-const failed = async (e: unknown) => void (await nt.ui.toast((e as { code?: string } | null)?.code === "forbidden" ? say().writeDenied : say().saveFailed));
-
-/** Makes a task due today for `title`, in the folder the settings pick (the inbox when none), done now or to do. */
+/** Makes a task due today for `title`, in the folder the settings pick, done now or to do. */
 async function createTask(title: string, done: boolean): Promise<TaskId | null> {
-  const folder = targetFolder(latest ?? (await nt.data()));
-  const id = nt.id() as TaskId, at = Date.now();
-  const op: PluginOp = { op: "task.create", id, title, due: { date: dayOf(at) }, ...(folder ? { folder_id: folder } : {}), ...(done ? { done: true, done_at: at } : {}) };
-  try {
-    await nt.apply([op]);
-  } catch (e) {
-    await failed(e);
-    return null;
-  }
-  pendingTitles.set(id, title);
-  return id;
+  const data = latest ?? (await nt.data());
+  return await create(title, done, targetFolder(state.settings, data), pendingTitles);
 }
 
-/** A repeating task done on this page whose new completion data may not show yet (`apply` can resolve before the
- * copy `nt.data()` reads has it): what was in its completions before, and when it was done here. */
-const pendingRepeats = new Map<TaskId, { at: number; seen: Set<string> }>();
-const stampOf = (c: Completion) => `${c.done}|${c.due}|${c.again}`;
-
-/** Keeps the moments of repeating tasks done here as soon as data shows their new completions; called on each data
- * draw, so a completion the apply's read missed gets its time instead of being taken for another one. */
-async function settleRepeats(completions: Completion[]) {
-  if (!pendingRepeats.size) return;
-  for (const [id, { at, seen }] of [...pendingRepeats]) {
-    const fresh = completions.filter((c) => c.task_id === id && !c.deleted && !seen.has(stampOf(c)));
-    if (Date.now() - at > 60_000) pendingRepeats.delete(id);
-    else if (fresh.length) {
-      pendingRepeats.delete(id);
-      const key = repeatKey(fresh.sort((a, b) => b.done.localeCompare(a.done) || b.again - a.again)[0]);
-      if (typeof (await nt.storage.get(key)) !== "number") await putStored(key, at);
-    }
-  }
-}
-
-/** Marks the existing task `id` done now: a repeating one moves on, unless it was already done today; an ordinary
- * one is done at this moment. */
+/** Marks the existing task `id` done now, settling its repeating completion moment when the data arrives. */
 async function completeTask(id: TaskId): Promise<void> {
   const data = await nt.data();
   latest = data;
-  const t = say(), task = data.tasks.find((item) => item.id === id);
-  if (!task) return void (await nt.ui.toast(t.gone));
-  if (task.status === "done" || task.status === "dropped") return void (await nt.ui.toast(t.alreadyDone));
-  const at = Date.now(), repeat = !!task.due?.repeat;
-  const op: PluginOp = repeat ? { op: "task.update", id, done: true, today: dayOf(at) } : { op: "task.update", id, done: true, done_at: at };
-  const pending = repeat ? { at, seen: new Set(data.completions.filter((c) => c.task_id === id).map(stampOf)) } : null;
-  if (pending) pendingRepeats.set(id, pending);
-  try {
-    await nt.apply([op]);
-  } catch (e) {
-    if (pending && pendingRepeats.get(id) === pending) pendingRepeats.delete(id);
-    return void (await failed(e));
-  }
+  if (await complete(id, data, pendingRepeats) === null) return;
   // The task done is no longer one to focus on: kept only while the timer still runs on it.
   if (state.timer.task === id && !going()) await focusOn(null);
 }
@@ -519,7 +474,7 @@ async function draw() {
   tick();
   const data = await nt.data();
   latest = data;
-  await settleRepeats(data.completions);
+  await settleRepeats(data.completions, pendingRepeats);
   if (!editing) picked = draft ? null : timer.task && titleOf(timer.task) !== "" ? timer.task : null;
   paintTask();
   if (editing) void renderMenu().catch(later);

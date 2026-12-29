@@ -1,0 +1,34 @@
+:root {
+  --fs-hair: color-mix(in srgb, var(--nt-outline-variant) 55%, transparent);
+  --fs-muted: color-mix(in srgb, var(--nt-text-variant) 75%, transparent);
+  --fs-surface: color-mix(in srgb, var(--nt-surface) 62%, transparent);
+}
+
+main, #done { box-sizing: border-box; padding: 14px 16px 18px; }
+#field { display: flex; align-items: center; gap: 8px; padding: 7px 8px 7px 12px; border: 1.5px solid transparent; border-radius: 16px; background: color-mix(in srgb, var(--nt-surface) 72%, transparent); }
+#field:focus-within { border-color: color-mix(in srgb, var(--nt-primary) 45%, transparent); }
+#ask { flex: 1; min-width: 0; padding: 6px 0; border: none; outline: none; background: transparent; color: var(--nt-text); font: inherit; font-size: 14px; font-weight: 600; }
+#ask::placeholder { color: var(--fs-muted); font-weight: 400; }
+#hint { display: flex; align-items: center; gap: 7px; margin: 8px 2px 4px; font-size: 11.5px; line-height: 1.4; color: var(--nt-text-variant); }
+#hint[hidden], #hintTag[hidden], #done[hidden] { display: none; }
+#hint .tag { flex: none; padding: 2px 7px; border-radius: 999px; background: color-mix(in srgb, var(--nt-primary) 10%, transparent); color: var(--nt-primary); font-size: 10.5px; font-weight: 600; }
+#list { max-height: 236px; margin-top: 6px; overflow: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; overscroll-behavior: contain; border: 1px solid var(--fs-hair); border-radius: calc(var(--nt-radius) * 0.72); background: var(--fs-surface); }
+.task-item { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 6px 12px; border: none; border-top: 1px solid color-mix(in srgb, var(--nt-text) 6%, transparent); background: none; color: var(--nt-text); font: inherit; font-size: 12.5px; text-align: left; cursor: pointer; }
+.task-item:first-child { border-top: none; }
+.task-item .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+.task-item .due, .task-item .rep { flex: none; font-size: 11px; color: var(--nt-text-variant); }
+.task-item .rep { color: var(--nt-primary); }
+@media (hover: hover) { .task-item:hover { background: var(--nt-press); } }
+
+/* The moment after a task is recorded as done. */
+#done { max-width: 360px; margin: 0 auto; text-align: center; }
+.check { display: grid; place-items: center; width: 48px; height: 48px; margin: 6px auto 12px; border-radius: 50%; background: color-mix(in srgb, var(--nt-success) 14%, transparent); color: var(--nt-success); font-size: 22px; font-weight: 700; }
+#done h1 { margin: 0 0 6px; font-size: 16px; font-weight: 600; color: var(--nt-text); }
+#savedName { margin: 0 0 4px; font-size: 13.5px; font-weight: 500; color: var(--nt-text); overflow-wrap: anywhere; }
+#savedAt { margin: 0 0 14px; font-size: 11.5px; color: var(--nt-text-variant); }
+.stats { display: flex; gap: 10px; margin-bottom: 14px; }
+.stats > div { flex: 1; min-width: 0; padding: 10px; border-radius: var(--nt-radius-small); background: var(--nt-surface-container); text-align: left; }
+.stats span { display: block; font-size: 11px; color: var(--nt-text-variant); }
+.stats b { display: block; margin-top: 3px; font-size: 17px; font-weight: 600; color: var(--nt-text); }
+.end { display: flex; gap: 10px; }
+.end nt-button { flex: 1; min-height: 44px; }
