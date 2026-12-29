@@ -46,7 +46,7 @@ export async function settleRepeats(completions: Completion[], pending: PendingR
 
 /** Marks the existing task `id` done now: a repeating one moves on, unless it was already done today; an ordinary
  * one is done at this moment. Returns the moment recorded, or null if it could not be done. */
-export async function completeTask(id: TaskId, data: Data, pending?: PendingRepeats, onRepeat?: (id: TaskId, at: number) => Promise<void>): Promise<number | null> {
+export async function completeTask(id: TaskId, data: Data, pending?: PendingRepeats, onRepeat?: (id: TaskId, at: number, seen: Set<string>) => Promise<void>): Promise<number | null> {
   const t = say(), task = data.tasks.find((item) => item.id === id);
   if (!task) {
     await nt.ui.toast(t.gone);
@@ -67,33 +67,40 @@ export async function completeTask(id: TaskId, data: Data, pending?: PendingRepe
     await failed(e);
     return null;
   }
-  if (repeat && onRepeat) await onRepeat(id, at);
+  if (repeat && onRepeat && item) await onRepeat(id, at, item.seen);
   return at;
 }
 
 /** The key under which a shortcut queues a repeating completion's moment for the background to settle. */
 export const PENDING_REPEAT = "pending:";
+/** The moment a repeating task was last done on a day, written directly by the shortcut so no background is needed. */
+export const DONE_AT = "doneAt:";
 
-/** Queues a repeating task's completion moment: a shortcut may close before the new completion reaches `nt.data()`. */
-export const queueRepeat = (task: TaskId, at: number) => putStored(`${PENDING_REPEAT}${task}|${at}`, at);
+/** Keeps a repeating task's completion moment right away: the exact key for the day, plus a queue for the background
+ * to settle the precise completion key when it can. A shortcut can close at once without losing the moment. */
+export const queueRepeat = async (task: TaskId, at: number, seen: Set<string>) => {
+  await putStored(`${DONE_AT}${task}|${dayOf(at)}`, at);
+  await putStored(`${PENDING_REPEAT}${task}|${at}`, { at, seen: [...seen] });
+};
 
-/** Settles moments queued by shortcuts, when NextTodo starts again with its background. */
+/** Settles moments queued by shortcuts once the host's data copy shows their new completions. */
 export async function flushPendingRepeats() {
   const keys = await nt.storage.keys();
   const queued = keys.filter((k) => k.startsWith(PENDING_REPEAT));
   if (!queued.length) return;
-  const { completions } = await nt.data();
-  const written = new Set(keys.filter((k) => k.startsWith("repeat:")));
-  for (const key of queued) {
+  const items = await Promise.all(queued.map(async (key) => {
     const [task, at] = key.slice(PENDING_REPEAT.length).split("|");
-    const newest = completions.filter((c) => c.task_id === task && !c.deleted).sort((a, b) => b.again - a.again)[0];
-    if (newest && Number(at) > 0) {
-      const moment = repeatKey(newest);
-      if (!written.has(moment)) {
-        await putStored(moment, Number(at));
-        written.add(moment);
-      }
-    }
-    await putStored(key, null);
+    const raw = await nt.storage.get(key);
+    const seen = raw && typeof raw === "object" && !Array.isArray(raw) && Array.isArray(raw.seen)
+      ? new Set(raw.seen.filter((s): s is string => typeof s === "string"))
+      : new Set<string>();
+    return { key, task: task as TaskId, at: Number(at), seen };
+  }));
+  const pending: PendingRepeats = new Map(items.filter((i) => i.at > 0).map((i) => [i.task, { at: i.at, seen: i.seen }]));
+  for (let i = 0; i < 20 && pending.size; i++) {
+    const { completions } = await nt.data();
+    await settleRepeats(completions, pending);
+    if (pending.size) await new Promise((resolve) => setTimeout(resolve, 100));
   }
+  for (const item of items) await putStored(item.key, null);
 }

@@ -358,7 +358,8 @@ async function drawTimeline(data: Data) {
   const touched = new Set<TaskId>(finished.map((task) => task.id));
   for (const done of doneToday) {
     touched.add(done.task_id);
-    const at = repeatTimes.get(`${done.task_id}|${done.done}|${done.due}|${done.again}`);
+    const at = repeatTimes.get(`${done.task_id}|${done.done}|${done.due}|${done.again}`)
+      ?? repeatTimes.get(`${done.task_id}|${done.done}`);
     if (at !== undefined) timed.push({ at, title: titles.get(done.task_id) ?? t.deleted });
     else untimed.set(done.task_id, (untimed.get(done.task_id) ?? 0) + 1);
   }

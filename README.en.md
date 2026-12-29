@@ -42,8 +42,8 @@ Alternate focus and breaks with the Pomodoro Technique: each pomodoro finished a
 
 **Shortcut: Just finished**
 - On Android, long-press NextTodo's icon and drag "Just finished" onto the home screen as its own icon; on computers, right-click the menu bar (tray) icon; on iPhone and iPad, open it from the long-press menu.
-- The small window lets you search and pick an existing task, or type a new one, and mark it done right away without opening NextTodo's main screen. Repeating tasks keep their completion moment too.
-- Afterwards it shows today's done count and focus time, then closes shortly; tap "Add another" to log more in a row.
+- In the small window, picking an existing task first fills its title into the input; press "Done" on the right to actually mark it complete. You can also type a new task and press "Save & complete". Repeating tasks keep their completion moment too, all without opening NextTodo's main screen.
+- Afterwards a "Done: <title>" toast appears and the small window closes.
 
 ## Settings
 

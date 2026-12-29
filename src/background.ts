@@ -34,7 +34,7 @@ async function tend() {
 async function pruneRepeats(keys: string[]) {
   const cutoff = dayOf(Date.now() - 400 * 86_400_000);
   for (const k of keys) {
-    if (!k.startsWith("repeat:")) continue;
+    if (!k.startsWith("repeat:") && !k.startsWith("doneAt:")) continue;
     const done = k.split("|")[1];
     if (done && done < cutoff) await putStored(k, null);
   }

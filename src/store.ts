@@ -175,10 +175,10 @@ export async function repeatTimesOn(day: string, sig: string): Promise<Map<strin
   const times = new Map<string, number>();
   await Promise.all(
     (await nt.storage.keys())
-      .filter((k) => k.startsWith("repeat:") && k.split("|")[1] === day)
+      .filter((k) => (k.startsWith("repeat:") || k.startsWith("doneAt:")) && k.split("|")[1] === day)
       .map(async (k) => {
         const at = await nt.storage.get(k);
-        if (typeof at === "number" && dayOf(at) === day) times.set(k.slice("repeat:".length), at);
+        if (typeof at === "number" && dayOf(at) === day) times.set(k.slice(k.indexOf(":") + 1), at);
       }),
   );
   repeatCache.set(day, { sig, at: Date.now(), times });
