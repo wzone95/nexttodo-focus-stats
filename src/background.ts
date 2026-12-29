@@ -1,6 +1,6 @@
 // The timer while no page of it is open: ends the time that ran out, keeps this device's notification and the card
 // up to date, and handles the card's buttons. Keeps the moment each repeating task is done at, for the timeline.
-import type { Task } from "@nexttodo/plugin";
+import type { Completion, Task } from "@nexttodo/plugin";
 import { flushPendingRepeats } from "./complete";
 import { dayOf, later, putStored, repeatKey } from "./store";
 import { endsIn, keepUp, tapped } from "./timer";
@@ -14,12 +14,16 @@ function inTurn(f: () => Promise<void>) {
   return done;
 }
 
-let next: ReturnType<typeof setTimeout> | undefined;
+let next: ReturnType<typeof setTimeout> | undefined, caughtUp = false;
 
 async function tend() {
   clearTimeout(next);
   try {
     await inTurn(keepUp);
+    if (!caughtUp) {
+      caughtUp = true;
+      await inTurn(catchUpCompletions);
+    }
     await inTurn(flushPendingRepeats);
   } finally {
     next = setTimeout(() => void tend().catch(later), Math.min(60_000, endsIn()));
@@ -36,28 +40,45 @@ async function pruneRepeats(keys: string[]) {
   }
 }
 
-/** A repeating task done once more, `task` as NextTodo hands it over on the device that did it: kept as the moment it
- * was done, `task.updated_at`, under its completion's key `repeat:<task id>|<done>|<due>|<again>`, for the timeline. */
-async function rememberDone(task: Task) {
+/** A repeating task done once more: `task.updated_at` is the moment it was changed last, which for a completion
+ * made while this background wasn't running (NextTodo's desktop widget, say) is the closest thing to when it was
+ * done. Keeps it under the completion's key `repeat:<task id>|<done>|<due>|<again>`, for the timeline. */
+async function rememberDone(task: Task, completions: Completion[], keys: Set<string>) {
   const done = task.completions?.last;
   if (task.done_at !== null || !done) return;
   const at = task.updated_at || Date.now();
-  const { completions } = await nt.data();
-  const mine = completions.filter((c) => c.task_id === task.id && c.done === done && !c.deleted).sort((a, b) => a.again - b.again);
-  const keys = new Set(await nt.storage.keys()), times = new Map<string, number>();
-  for (const c of mine) {
-    const key = repeatKey(c);
-    if (!keys.has(key)) continue;
-    const kept = await nt.storage.get(key);
-    if (typeof kept === "number") times.set(key, kept);
+  // The newest completion on that day is this one; never put its moment on an earlier completion.
+  const newest = completions.filter((c) => c.task_id === task.id && c.done === done && !c.deleted).sort((a, b) => b.again - a.again)[0];
+  if (!newest) return;
+  const key = repeatKey(newest);
+  if (keys.has(key) && typeof (await nt.storage.get(key)) === "number") return;
+  await putStored(key, at);
+  keys.add(key);
+}
+
+/** NextTodo's widget can complete a repeating task while its main app and this background aren't running. When the
+ * background comes up, recover the moment of recent completions from `task.updated_at` when it falls on the
+ * completion's day, so the timeline doesn't show "Unknown time". */
+async function catchUpCompletions() {
+  const [data, stored] = await Promise.all([nt.data(), nt.storage.keys()]);
+  const keys = new Set(stored), cutoff = dayOf(Date.now() - 7 * 86_400_000);
+  for (const task of data.tasks) {
+    const done = task.completions?.last;
+    if (task.done_at !== null || !done || done < cutoff) continue;
+    if (dayOf(task.updated_at) !== done) continue;
+    await rememberDone(task, data.completions, keys);
   }
-  const pending = mine.find((c) => !times.has(repeatKey(c))) ?? [...mine].sort((a, b) => (times.get(repeatKey(a)) ?? Infinity) - (times.get(repeatKey(b)) ?? Infinity))[0];
-  if (pending && at > (times.get(repeatKey(pending)) ?? -Infinity)) await putStored(repeatKey(pending), at);
-  await pruneRepeats(await nt.storage.keys());
+  await pruneRepeats([...keys]);
 }
 
 void tend().catch(later);
 void inTurn(async () => pruneRepeats(await nt.storage.keys()));
-nt.on("task.completed", (task) => inTurn(() => rememberDone(task)));
+nt.on("task.completed", (task) => inTurn(async () => {
+  const [data, stored] = await Promise.all([nt.data(), nt.storage.keys()]);
+  const keys = new Set(stored);
+  await rememberDone(task, data.completions, keys);
+  await pruneRepeats([...keys]);
+}));
+nt.on("changed", ({ tasks }) => { if (tasks.length) { caughtUp = false; void tend().catch(later); } });
 nt.on("card.action", ({ action }) => inTurn(() => tapped(action)));
 nt.on("card.refresh", () => void tend().catch(later));

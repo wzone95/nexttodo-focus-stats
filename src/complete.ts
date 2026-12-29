@@ -86,12 +86,13 @@ export async function flushPendingRepeats() {
   const written = new Set(keys.filter((k) => k.startsWith("repeat:")));
   for (const key of queued) {
     const [task, at] = key.slice(PENDING_REPEAT.length).split("|");
-    const mine = completions.filter((c) => c.task_id === task && !c.deleted).sort((a, b) => a.again - b.again);
-    const pending = mine.find((c) => !written.has(repeatKey(c)));
-    if (pending && Number(at) > 0) {
-      const moment = repeatKey(pending);
-      await putStored(moment, Number(at));
-      written.add(moment);
+    const newest = completions.filter((c) => c.task_id === task && !c.deleted).sort((a, b) => b.again - a.again)[0];
+    if (newest && Number(at) > 0) {
+      const moment = repeatKey(newest);
+      if (!written.has(moment)) {
+        await putStored(moment, Number(at));
+        written.add(moment);
+      }
     }
     await putStored(key, null);
   }
