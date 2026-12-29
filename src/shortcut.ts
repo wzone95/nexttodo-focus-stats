@@ -29,7 +29,7 @@ function paint() {
   const t = say(), q = ask.value.trim().toLowerCase(), today = dayOf(Date.now());
   const active = (data?.tasks ?? []).filter((task) => task.status !== "done" && task.status !== "dropped");
   const matched = q ? active.filter((task) => task.title.toLowerCase().includes(q)) : active;
-  const sorted = [...matched].sort((a, b) => (a.due?.date ?? "9999-99-99").localeCompare(b.due?.date ?? "9999-99-99")).slice(0, 20);
+  const sorted = [...matched].sort((a, b) => (a.due?.date ?? "9999-99-99").localeCompare(b.due?.date ?? "9999-99-99")).slice(0, 10);
   save.textContent = t.shortcutSave;
   save.disabled = !ask.value.trim() || busy;
   hint.hidden = !ask.value.trim() || sorted.length > 0;

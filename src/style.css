@@ -51,7 +51,7 @@ main { max-width: 480px; margin: 0 auto; padding: calc(var(--nt-space) * 2) var(
 .done-btn:disabled { opacity: 0.55; border-color: color-mix(in srgb, var(--nt-text) 12%, transparent); background: color-mix(in srgb, var(--nt-surface) 45%, transparent); color: var(--nt-text-variant); cursor: default; }
 
 /* The dropdown of tasks still to do. */
-.task-menu { max-height: 248px; margin-top: 7px; padding: 4px 8px; overflow: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; overscroll-behavior: contain; border: 1px solid color-mix(in srgb, var(--nt-outline-variant) 45%, transparent); border-radius: calc(var(--nt-radius) * 0.72); background: color-mix(in srgb, var(--nt-surface) 85%, transparent); }
+.task-menu { max-height: 124px; margin-top: 7px; padding: 4px 8px; overflow: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; overscroll-behavior: contain; border: 1px solid color-mix(in srgb, var(--nt-outline-variant) 45%, transparent); border-radius: calc(var(--nt-radius) * 0.72); background: color-mix(in srgb, var(--nt-surface) 85%, transparent); }
 .task-menu[hidden], .task-hint[hidden] { display: none; }
 .task-item { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 6px 2px; border: none; border-top: 1px solid color-mix(in srgb, var(--nt-text) 6%, transparent); background: none; color: var(--nt-text); font: inherit; font-size: 12.5px; text-align: left; cursor: pointer; }
 .task-item:first-child { border-top: none; }

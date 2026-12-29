@@ -1,15 +1,11 @@
 // At the top of 接下来: the timer while it is going, nothing otherwise.
 import "./panel.css";
-import type { TaskId } from "@nexttodo/plugin";
 import { say } from "./text";
 import { clock, going, later, running, state } from "./store";
 import { pause, reset, run, start } from "./timer";
 
 const $ = (selector: string) => document.querySelector<HTMLElement>(selector)!;
 const now = $("#now"), mode = $("#mode"), clockText = $("#clock"), task = $("#task"), toggle = $("#toggle"), end = $("#end");
-
-/** The task the timer is on, while it is there to open: one deleted meanwhile can't be. */
-let opens: TaskId | null = null;
 
 const tick = () => {
   const next = clock();
@@ -26,14 +22,14 @@ async function draw() {
   end.hidden = timer.mode !== "watch";
   end.textContent = t.endRound;
   const { tasks } = await nt.data();
-  const on = tasks.find((item) => item.id === timer.task);
-  opens = on?.id ?? null;
-  task.textContent = on?.title ?? "";
-  task.toggleAttribute("data-opens", !!on);
+  task.textContent = tasks.find((item) => item.id === timer.task)?.title ?? "";
 }
 
+// Clicking anywhere on the panel but its buttons goes straight to the plugin page, without touching any task.
+now.addEventListener("click", (e) => {
+  if (!(e.target as Element).closest("#actions")) void nt.ui.go("page", { id: "timer" }).catch(later);
+});
 toggle.addEventListener("click", () => void (running() ? pause() : start()).catch(later));
 end.addEventListener("click", () => void reset().catch(later));
-task.addEventListener("click", () => opens && void nt.ui.open(opens).catch(later));
 
 void run(draw, tick).catch(later);

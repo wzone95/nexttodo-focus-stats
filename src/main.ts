@@ -153,7 +153,7 @@ async function renderMenu() {
   const active = data.tasks.filter((task) => task.status !== "done" && task.status !== "dropped");
   const matched = q ? active.filter((task) => task.title.toLowerCase().includes(q)) : active;
   const order = (task: Task) => task.due?.date ?? "9999-99-99";
-  const sorted = [...matched].sort((a, b) => order(a).localeCompare(order(b))).slice(0, 20);
+  const sorted = [...matched].sort((a, b) => order(a).localeCompare(order(b))).slice(0, 10);
   const today = dayOf(Date.now());
   const dues = await Promise.all(sorted.map((task) => (!task.due ? Promise.resolve(t.noDate) : task.due.date === today ? Promise.resolve(t.today) : dateLabel(task.due.date))));
   if (seq !== menuSeq || !editing) return;

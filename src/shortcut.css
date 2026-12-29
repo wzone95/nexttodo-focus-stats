@@ -12,7 +12,7 @@ main, #done { box-sizing: border-box; padding: 14px 16px 18px; }
 #hint { display: flex; align-items: center; gap: 7px; margin: 8px 2px 4px; font-size: 11.5px; line-height: 1.4; color: var(--nt-text-variant); }
 #hint[hidden], #hintTag[hidden], #done[hidden] { display: none; }
 #hint .tag { flex: none; padding: 2px 7px; border-radius: 999px; background: color-mix(in srgb, var(--nt-primary) 10%, transparent); color: var(--nt-primary); font-size: 10.5px; font-weight: 600; }
-#list { max-height: 236px; margin-top: 6px; overflow: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; overscroll-behavior: contain; border: 1px solid var(--fs-hair); border-radius: calc(var(--nt-radius) * 0.72); background: var(--fs-surface); }
+#list { max-height: 118px; margin-top: 6px; overflow: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; overscroll-behavior: contain; border: 1px solid var(--fs-hair); border-radius: calc(var(--nt-radius) * 0.72); background: var(--fs-surface); }
 .task-item { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 6px 12px; border: none; border-top: 1px solid color-mix(in srgb, var(--nt-text) 6%, transparent); background: none; color: var(--nt-text); font: inherit; font-size: 12.5px; text-align: left; cursor: pointer; }
 .task-item:first-child { border-top: none; }
 .task-item .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
